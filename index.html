@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多肉植物辨識 APP｜UI/UX 設計作品集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* 專案既有色彩規範（與簡報完全一致） */
+      --primary: #4C7447;
+      --secondary: #7BA871;
+      --surface-green: #F2F6F2;
+      --bg-main: #F9F9F9;
+      --white: #FFFFFF;
+
+      /* 由主色延伸之暗色對比區塊 */
+      --forest-dark: #1B2E19;
+      --forest-mid: #274225;
+      --obsidian: #111511;
+      --obsidian-card: #1A201A;
+
+      /* 文字層級 */
+      --text-main: #182118;
+      --text-body: #465446;
+      --text-muted: #6C7A6C;
+      --text-on-dark: #F4F8F4;
+      --text-on-dark-muted: #B8C9B8;
+
+      /* 圓角與陰影 */
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-pill: 9999px;
+      --shadow-soft: 0 18px 45px rgba(27, 46, 25, 0.08);
+      --shadow-phone: 0 28px 65px rgba(17, 21, 17, 0.22);
+      --shadow-phone-dark: 0 28px 70px rgba(0, 0, 0, 0.55);
+
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      overflow-x: hidden;
+      line-height: 1.7;
+      background-color: var(--bg-main);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(var(--max-w), calc(100% - 48px));
+      margin-inline: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ================= Scroll Progress Bar ================= */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      z-index: 120;
+      transition: width 0.08s linear;
+    }
+
+    /* ================= Floating Glass Nav ================= */
+    .navbar {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: min(920px, calc(100% - 32px));
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(76, 116, 71, 0.14);
+      box-shadow: 0 10px 30px rgba(27, 46, 25, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px rgba(123, 168, 113, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-body);
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      transition: background 0.25s ease, color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: var(--surface-green);
+      color: var(--primary);
+    }
+
+    .nav-cta {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      background: var(--primary);
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      transition: transform 0.25s var(--ease-out-expo), background 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .nav-cta:hover {
+      background: var(--forest-mid);
+      transform: translateY(-1px);
+    }
+
+    /* ================= Scroll Reveal System ================= */
+    .reveal,
+    .reveal-left,
+    .reveal-right,
+    .reveal-scale {
+      opacity: 0;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.78s var(--ease-out-expo),
+        transform 0.78s var(--ease-out-expo);
+      transition-delay: var(--delay, 0ms);
+    }
+
+    .reveal { transform: translateY(30px); }
+    .reveal-left { transform: translateX(-32px); }
+    .reveal-right { transform: translateX(32px); }
+    .reveal-scale { transform: scale(0.95) translateY(18px); }
+
+    .is-visible {
+      opacity: 1 !important;
+      transform: translate3d(0, 0, 0) scale(1) !important;
+    }
+
+    /* ================= Shared Band & Typography ================= */
+    section.band {
+      position: relative;
+      padding: 112px 0;
+      overflow: hidden;
+    }
+
+    .band-light { background: var(--bg-main); color: var(--text-main); }
+    .band-tint { background: var(--surface-green); color: var(--text-main); }
+    .band-forest { background: var(--forest-dark); color: var(--text-on-dark); }
+    .band-obsidian { background: var(--obsidian); color: var(--text-on-dark); }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .band-forest .section-eyebrow,
+    .band-obsidian .section-eyebrow {
+      color: var(--secondary);
+    }
+
+    .section-title {
+      font-size: clamp(30px, 4vw, 46px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .section-lead {
+      font-size: 16px;
+      color: var(--text-body);
+      max-width: 640px;
+      line-height: 1.8;
+    }
+
+    .band-forest .section-lead,
+    .band-obsidian .section-lead {
+      color: var(--text-on-dark-muted);
+    }
+
+    .watermark {
+      position: absolute;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: clamp(90px, 16vw, 220px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      white-space: nowrap;
+    }
+
+    /* ================= Phone Frame Component ================= */
+    .phone-frame {
+      position: relative;
+      background: #141814;
+      padding: 9px;
+      border-radius: 36px;
+      box-shadow: var(--shadow-phone);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.45s var(--ease-out-expo), box-shadow 0.45s var(--ease-out-expo);
+      cursor: zoom-in;
+    }
+
+    .band-obsidian .phone-frame,
+    .band-forest .phone-frame {
+      box-shadow: var(--shadow-phone-dark);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .phone-frame:hover {
+      transform: translateY(-6px);
+    }
+
+    .phone-screen {
+      border-radius: 28px;
+      overflow: hidden;
+      background: #FFFFFF;
+      aspect-ratio: 393 / 852;
+    }
+
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    /* ================= 1. HERO ================= */
+    .hero {
+      padding: 148px 0 110px;
+      background:
+        radial-gradient(circle at 82% 24%, rgba(123, 168, 113, 0.22), transparent 44%),
+        radial-gradient(circle at 12% 78%, rgba(76, 116, 71, 0.10), transparent 45%),
+        linear-gradient(180deg, var(--surface-green) 0%, var(--bg-main) 100%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 56px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--white);
+      border: 1px solid rgba(76, 116, 71, 0.18);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(76, 116, 71, 0.06);
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 5.2vw, 60px);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero-desc {
+      font-size: 17px;
+      color: var(--text-body);
+      line-height: 1.85;
+      margin-bottom: 34px;
+      max-width: 520px;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(76, 116, 71, 0.16);
+    }
+
+    .meta-item {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(76, 116, 71, 0.12);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .meta-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 560px;
+    }
+
+    .hero-backdrop-circle {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(123, 168, 113, 0.26), rgba(76, 116, 71, 0.08));
+      filter: blur(2px);
+      z-index: 0;
+    }
+
+    .hero-phone-main {
+      width: 268px;
+      z-index: 3;
+      transform: rotate(-2deg);
+    }
+
+    .hero-phone-left {
+      position: absolute;
+      left: 10px;
+      bottom: 24px;
+      width: 190px;
+      z-index: 2;
+      transform: rotate(-10deg);
+      opacity: 0.96;
+    }
+
+    .hero-phone-right {
+      position: absolute;
+      right: 10px;
+      top: 26px;
+      width: 190px;
+      z-index: 2;
+      transform: rotate(9deg);
+      opacity: 0.96;
+    }
+
+    /* ================= 2. BACKGROUND & PAIN POINTS ================= */
+    .split-intro {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .motivation-box {
+      background: var(--surface-green);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      border: 1px solid rgba(76, 116, 71, 0.14);
+      margin-top: 28px;
+    }
+
+    .motivation-box h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .motivation-box p {
+      font-size: 15px;
+      color: var(--text-body);
+      line-height: 1.85;
+    }
+
+    .pain-list {
+      display: grid;
+      gap: 20px;
+    }
+
+    .pain-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 28px 30px;
+      border: 1px solid rgba(76, 116, 71, 0.12);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 20px;
+      align-items: start;
+      transition: transform 0.35s var(--ease-out-expo), border-color 0.35s ease;
+    }
+
+    .pain-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(76, 116, 71, 0.35);
+    }
+
+    .pain-num {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--surface-green);
+      color: var(--primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pain-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .pain-card p {
+      font-size: 15px;
+      color: var(--text-body);
+      line-height: 1.75;
+    }
+
+    /* ================= 3. COMPETITOR & STRATEGY (DARK FOREST) ================= */
+    .band-forest .watermark {
+      top: 40px;
+      right: -30px;
+      color: rgba(255, 255, 255, 0.04);
+    }
+
+    .table-wrap {
+      margin-top: 40px;
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      text-align: left;
+    }
+
+    .comp-table th,
+    .comp-table td {
+      padding: 20px 22px;
+      font-size: 15px;
+      line-height: 1.65;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      vertical-align: top;
+    }
+
+    .comp-table thead th {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--secondary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .comp-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comp-table tbody tr.highlight-row {
+      background: rgba(123, 168, 113, 0.18);
+    }
+
+    .comp-table tbody tr.highlight-row td:first-child {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .comp-table tbody td:first-child {
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .comp-table tbody td {
+      color: var(--text-on-dark-muted);
+    }
+
+    .comp-table tbody tr.highlight-row td {
+      color: #FFFFFF;
+    }
+
+    /* SWOT / 本版核心 / 後續延伸：三層清楚視覺區隔 */
+    .strategy-block {
+      margin-top: 76px;
+      display: grid;
+      gap: 44px;
+    }
+
+    .strategy-subhead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .strategy-subhead h3 {
+      font-size: clamp(21px, 2.4vw, 26px);
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .strategy-subhead .sub-pill {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(123, 168, 113, 0.2);
+      color: #DFF0DC;
+    }
+
+    /* 層級 1：SWOT 現況盤點（深底玻璃卡＋正負側色條區分） */
+    .swot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 4px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: var(--radius-md);
+      padding: 26px 28px;
+      transition: transform 0.35s var(--ease-out-expo), background 0.35s ease;
+    }
+
+    .glass-card.is-positive {
+      border-left-color: var(--secondary);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .swot-tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #E8F0E8;
+    }
+
+    .glass-card.is-positive .swot-tag {
+      background: rgba(123, 168, 113, 0.25);
+      color: #E2F4DF;
+    }
+
+    .glass-card ul {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .glass-card li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 15px;
+      color: var(--text-on-dark-muted);
+      line-height: 1.7;
+    }
+
+    .glass-card li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--secondary);
+    }
+
+    /* 層級 2：本版核心功能（獨立淺綠明亮展台＋純白實心卡片） */
+    .core-stage {
+      background: var(--surface-green);
+      color: var(--text-main);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.24);
+    }
+
+    .core-stage .strategy-subhead {
+      border-bottom-color: rgba(76, 116, 71, 0.18);
+      margin-bottom: 24px;
+    }
+
+    .core-stage .strategy-subhead h3 {
+      color: var(--text-main);
+    }
+
+    .core-stage .strategy-subhead .sub-pill {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .feature-bento {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feature-bento-card {
+      background: var(--white);
+      border: 1px solid rgba(76, 116, 71, 0.16);
+      border-radius: var(--radius-md);
+      padding: 26px;
+      box-shadow: 0 10px 26px rgba(27, 46, 25, 0.06);
+      transition: transform 0.35s var(--ease-out-expo), border-color 0.3s ease;
+    }
+
+    .feature-bento-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .feature-bento-card .chip {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface-green);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .feature-bento-card h4 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .feature-bento-card p {
+      font-size: 15px;
+      color: var(--text-body);
+      line-height: 1.75;
+    }
+
+    /* 層級 3：後續延伸方向（虛線藍圖卡片，區隔已實作與未來規劃） */
+    .next-iter-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .roadmap-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1.5px dashed rgba(123, 168, 113, 0.45);
+      border-radius: var(--radius-md);
+      padding: 28px 30px;
+      transition: transform 0.35s var(--ease-out-expo), border-color 0.3s ease;
+    }
+
+    .roadmap-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--secondary);
+    }
+
+    .roadmap-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--secondary);
+      border: 1px solid rgba(123, 168, 113, 0.45);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .roadmap-card h4 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .roadmap-card p {
+      font-size: 15px;
+      color: var(--text-on-dark-muted);
+      line-height: 1.75;
+    }
+
+    /* ================= 4. VISUAL IDENTITY & COLOR SYSTEM ================= */
+    .design-system-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 48px;
+      align-items: center;
+      margin-top: 40px;
+    }
+
+    .principles-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .principle-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 24px 28px;
+      border: 1px solid rgba(76, 116, 71, 0.12);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .principle-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .principle-card p {
+      font-size: 15px;
+      color: var(--text-body);
+    }
+
+    .palette-panel {
+      background: var(--forest-dark);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      color: var(--white);
+      box-shadow: 0 24px 55px rgba(27, 46, 25, 0.16);
+    }
+
+    .palette-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .palette-panel-head h3 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .palette-pills {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .swatch-pill {
+      border-radius: 22px;
+      padding: 18px 14px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.35s var(--ease-out-expo);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .swatch-pill:hover {
+      transform: translateY(-6px);
+    }
+
+    .swatch-hex {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .swatch-info strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .swatch-info span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.88;
+    }
+
+    /* ================= 5. WIREFRAME -> HI-FI EVOLUTION (OBSIDIAN) ================= */
+    .band-obsidian .watermark {
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.04);
+    }
+
+    .evo-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-pill);
+      padding: 5px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-on-dark-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .evo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px;
+    }
+
+    .evo-card {
+      background: var(--obsidian-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      transition: transform 0.4s var(--ease-out-expo), border-color 0.35s ease;
+    }
+
+    .evo-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(123, 168, 113, 0.45);
+    }
+
+    .evo-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .evo-card-title h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .evo-card-title span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    .evo-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .evo-grid[data-mode="wf"] .evo-pair,
+    .evo-grid[data-mode="hifi"] .evo-pair {
+      grid-template-columns: 1fr;
+    }
+
+    .evo-grid[data-mode="wf"] .evo-slot.is-hifi,
+    .evo-grid[data-mode="hifi"] .evo-slot.is-wf {
+      display: none;
+    }
+
+    .evo-slot {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #FFFFFF;
+      aspect-ratio: 393 / 852;
+      cursor: zoom-in;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .evo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.5s var(--ease-out-expo);
+    }
+
+    .evo-slot:hover img {
+      transform: scale(1.03);
+    }
+
+    .evo-slot-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(17, 21, 17, 0.78);
+      color: #FFFFFF;
+      backdrop-filter: blur(6px);
+    }
+
+    .evo-slot.is-hifi .evo-slot-tag {
+      background: rgba(76, 116, 71, 0.9);
+    }
+
+    .extra-toggle-wrap {
+      margin-top: 38px;
+      text-align: center;
+    }
+
+    .extra-toggle-btn {
+      border: 1px solid rgba(123, 168, 113, 0.45);
+      background: rgba(123, 168, 113, 0.12);
+      color: #E2F2DF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px 28px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .extra-toggle-btn:hover {
+      background: rgba(123, 168, 113, 0.24);
+      transform: translateY(-2px);
+    }
+
+    .extra-evo-grid {
+      display: none;
+      margin-top: 28px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px;
+    }
+
+    .extra-evo-grid.open {
+      display: grid;
+    }
+
+    /* ================= 6. CORE UI SPOTLIGHTS ================= */
+    .details-intro {
+      padding: 96px 0 36px;
+      background: var(--bg-main);
+    }
+
+    .details-nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .details-nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-green);
+      border: 1px solid rgba(76, 116, 71, 0.16);
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+
+    .details-nav-pill:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+      transform: translateY(-2px);
+    }
+
+    .spotlight-band {
+      padding: 84px 0;
+    }
+
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .spotlight-grid.reversed .spotlight-media {
+      order: 2;
+    }
+
+    .spotlight-grid.reversed .spotlight-copy {
+      order: 1;
+    }
+
+    .spotlight-media {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+
+    .spotlight-stage {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      padding: 44px 36px;
+      border-radius: var(--radius-lg);
+      background: var(--white);
+      border: 1px solid rgba(76, 116, 71, 0.12);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      justify-content: center;
+    }
+
+    .band-tint .spotlight-stage {
+      background: var(--white);
+    }
+
+    .band-light .spotlight-stage {
+      background: var(--surface-green);
+    }
+
+    .spotlight-stage .phone-frame {
+      width: 265px;
+    }
+
+    .spotlight-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .spotlight-copy h2 {
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 26px;
+      color: var(--text-main);
+    }
+
+    .point-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .point-item {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 22px 24px;
+      border: 1px solid rgba(76, 116, 71, 0.12);
+      box-shadow: 0 8px 24px rgba(27, 46, 25, 0.04);
+    }
+
+    .band-light .point-item {
+      background: var(--white);
+    }
+
+    .point-item h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .point-item p {
+      font-size: 15px;
+      color: var(--text-body);
+      line-height: 1.75;
+    }
+
+    /* ================= 7. DIAGONAL MULTI-SCREEN WALL ================= */
+    .wall-band {
+      background: linear-gradient(180deg, var(--surface-green) 0%, #E7EFE7 100%);
+      padding: 104px 0 92px;
+    }
+
+    .wall-viewport {
+      margin-top: 44px;
+      height: 680px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(76, 116, 71, 0.28), transparent 70%),
+        var(--forest-dark);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(76, 116, 71, 0.2);
+      box-shadow: 0 28px 60px rgba(27, 46, 25, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wall-canvas {
+      width: 106%;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 20px;
+      transform: rotate(-8deg) scale(0.92);
+      align-items: center;
+    }
+
+    .wall-col {
+      display: grid;
+      gap: 20px;
+      will-change: transform;
+    }
+
+    .wall-col:nth-child(even) {
+      margin-top: 36px;
+    }
+
+    .wall-tile {
+      border-radius: 20px;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.34);
+      border: 4px solid #151A15;
+      aspect-ratio: 393 / 852;
+      max-width: 185px;
+      width: 100%;
+      margin-inline: auto;
+      cursor: zoom-in;
+      transition: transform 0.35s var(--ease-out-expo);
+    }
+
+    .wall-tile:hover {
+      transform: scale(1.04);
+    }
+
+    .wall-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    /* ================= 8. REFLECTION ================= */
+    .reflection-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .reflection-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      border: 1px solid rgba(76, 116, 71, 0.14);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .reflection-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .reflection-card p {
+      font-size: 15px;
+      color: var(--text-body);
+      line-height: 1.85;
+    }
+
+    .next-step-banner {
+      margin-top: 24px;
+      background: var(--surface-green);
+      border: 1px solid rgba(76, 116, 71, 0.22);
+      border-radius: var(--radius-md);
+      padding: 26px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .next-step-banner strong {
+      font-size: 16px;
+      color: var(--primary);
+    }
+
+    .next-step-banner p {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    /* ================= 9. OUTRO & PROTOTYPE QR ================= */
+    .outro-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .outro-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(40px, 6vw, 68px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      margin-bottom: 18px;
+    }
+
+    .outro-sub {
+      font-size: 20px;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: 32px;
+    }
+
+    .contact-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-pill);
+      padding: 10px 12px 10px 24px;
+    }
+
+    .contact-email {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .copy-btn {
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--secondary);
+      color: var(--obsidian);
+    }
+
+    .qr-card {
+      background: linear-gradient(155deg, rgba(76, 116, 71, 0.28), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(123, 168, 113, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .qr-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--secondary);
+      margin-bottom: 20px;
+    }
+
+    .qr-frame {
+      width: 196px;
+      height: 196px;
+      margin: 0 auto 20px;
+      padding: 14px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .qr-card p {
+      font-size: 15px;
+      color: var(--text-on-dark-muted);
+      line-height: 1.7;
+    }
+
+    /* ================= Lightbox & Toast ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(10, 14, 10, 0.88);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-height: 90vh;
+      max-width: 90vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lightbox-inner img {
+      max-height: 82vh;
+      width: auto;
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-caption {
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--forest-dark);
+      color: #FFFFFF;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 220;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= Responsive ================= */
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .hero-grid,
+      .split-intro,
+      .design-system-grid,
+      .spotlight-grid,
+      .outro-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .spotlight-grid.reversed .spotlight-media,
+      .spotlight-grid.reversed .spotlight-copy {
+        order: unset;
+      }
+      .hero-visual { min-height: 470px; }
+      .hero-phone-left,
+      .hero-phone-right { width: 155px; }
+      .evo-grid,
+      .feature-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .palette-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wall-viewport { height: 560px; }
+      .wall-canvas { grid-template-columns: repeat(3, minmax(0, 1fr)); transform: rotate(-6deg) scale(0.92); }
+    }
+
+    @media (max-width: 640px) {
+      section.band { padding: 76px 0; }
+      .hero { padding: 118px 0 76px; }
+      .core-stage { padding: 24px 20px; }
+      .hero-meta,
+      .swot-grid,
+      .feature-bento,
+      .next-iter-row,
+      .evo-grid,
+      .extra-evo-grid,
+      .reflection-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-phone-left,
+      .hero-phone-right { display: none; }
+      .wall-viewport { height: 520px; }
+      .wall-canvas { grid-template-columns: repeat(2, minmax(0, 1fr)); transform: rotate(-4deg) scale(0.95); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal, .reveal-left, .reveal-right, .reveal-scale {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" aria-label="主要導覽">
+    <a href="#top" class="nav-brand">
+      <span class="nav-dot"></span>
+      多肉植物辨識 APP
+    </a>
+    <ul class="nav-links">
+      <li><a href="#background">專案背景</a></li>
+      <li><a href="#strategy">策略分析</a></li>
+      <li><a href="#system">視覺規範</a></li>
+      <li><a href="#evolution">演進對照</a></li>
+      <li><a href="#details">介面詳解</a></li>
+      <li><a href="#reflection">設計反思</a></li>
+    </ul>
+    <a href="#prototype" class="nav-cta">原型與聯絡</a>
+  </nav>
+
+  <!-- 1. HERO -->
+  <header id="top" class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="reveal-left">
+          <div class="hero-badge">UI/UX DESIGN PORTFOLIO</div>
+          <h1>多肉植物辨識 <span>APP</span></h1>
+          <p class="hero-desc">
+            專為多肉植物愛好者打造的直覺辨識、情境養護與交流平台。<br />
+            以簡約自然的視覺語言，降低新手入門與品種辨識門檻。
+          </p>
+          <div class="hero-meta">
+            <div class="meta-item">
+              <div class="meta-label">專案定位</div>
+              <div class="meta-value">個人作品集專案</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">負責項目</div>
+              <div class="meta-value">產品策略・Wireframe・UI・Prototype</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">使用工具</div>
+              <div class="meta-value">Figma</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal-scale" style="--delay: 120ms;">
+          <div class="hero-backdrop-circle"></div>
+          <div class="phone-frame hero-phone-left" data-lightbox="assets/hifi-cover.jpg" data-caption="封面頁｜Hi-Fi UI">
+            <div class="phone-screen">
+              <img src="assets/hifi-cover.jpg" alt="多肉植物辨識 APP 封面頁" />
+            </div>
+          </div>
+          <div class="phone-frame hero-phone-main" data-lightbox="assets/hifi-home.jpg" data-caption="首頁｜情境提醒與品種探索">
+            <div class="phone-screen">
+              <img src="assets/hifi-home.jpg" alt="多肉植物辨識 APP 首頁" />
+            </div>
+          </div>
+          <div class="phone-frame hero-phone-right" data-lightbox="assets/hifi-scan.jpg" data-caption="植物掃描｜引導式拍照與細節辨識">
+            <div class="phone-screen">
+              <img src="assets/hifi-scan.jpg" alt="多肉植物辨識 APP 掃描頁" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. BACKGROUND & PAIN POINTS -->
+  <section id="background" class="band band-light">
+    <div class="container">
+      <div class="split-intro">
+        <div class="reveal-left">
+          <div class="section-eyebrow">01 · BACKGROUND &amp; PROBLEM</div>
+          <h2 class="section-title">專案背景與核心痛點</h2>
+          <p class="section-lead">
+            從真實種植經驗出發，聚焦台灣多肉愛好者在品種辨識、系統檢索與交流上的斷層。
+          </p>
+          <div class="motivation-box">
+            <h3>專案動機</h3>
+            <p>
+              多肉植物在台灣種植族群廣泛（橫跨年輕族群至熟齡），因外觀獨特、易於照顧且具療癒與社交價值而深受歡迎。源自自身實際種植經驗，發現多肉品種繁雜、外觀相近且命名混亂，因此規劃一款專為多肉植物打造的專屬辨識 APP，以「清晰、直覺、生活化」為核心，協助新手到進階愛好者輕鬆使用。
+            </p>
+          </div>
+        </div>
+
+        <div class="pain-list">
+          <article class="pain-card reveal" style="--delay: 80ms;">
+            <div class="pain-num">01</div>
+            <div>
+              <h3>品種細節難辨識</h3>
+              <p>雜交速度快、外觀差異細微（如葉緣、粉末、生長點），且品種命名缺乏統一標準，新手往往無從查起。</p>
+            </div>
+          </article>
+          <article class="pain-card reveal" style="--delay: 160ms;">
+            <div class="pain-num">02</div>
+            <div>
+              <h3>現有工具太泛用</h3>
+              <p>市面成熟植物辨識 App 主打全品類植物，對多肉垂直細分需求、學術科別檢索與在地情境的整合有限。</p>
+            </div>
+          </article>
+          <article class="pain-card reveal" style="--delay: 240ms;">
+            <div class="pain-num">03</div>
+            <div>
+              <h3>教學與交流零散</h3>
+              <p>多肉社群多分散於 IG、Dcard 等平台，經驗與教學零散不易系統查找，缺乏一站式辨識與交流工具。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. COMPETITOR & STRATEGY -->
+  <section id="strategy" class="band band-forest">
+    <div class="watermark">STRATEGY</div>
+    <div class="container">
+      <div class="reveal">
+        <div class="section-eyebrow">02 · COMPETITOR &amp; STRATEGY</div>
+        <h2 class="section-title">競品比較與產品策略</h2>
+        <p class="section-lead">
+          盤點現有綜合植物辨識工具與社群平台，找出台灣多肉族群的單一品類切入點。
+        </p>
+      </div>
+
+      <div class="table-wrap reveal" style="--delay: 100ms;">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>產品定位與品類</th>
+              <th>多肉辨識與引導</th>
+              <th>養護與情境提醒</th>
+              <th>社群與資訊整合</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PictureThis</td>
+              <td>全品類植物辨識（涵蓋 40 萬+ 物種、花卉樹木雜草）</td>
+              <td>快速拍照辨識，涵蓋多肉但非多肉專屬引導</td>
+              <td>具澆水指南、病害診斷與專家諮詢（訂閱制）</td>
+              <td>以辨識工具為主，缺乏台灣多肉主題交流區</td>
+            </tr>
+            <tr>
+              <td>PlantIn</td>
+              <td>室內植栽與多肉養護 App（2.2 萬+ 物種）</td>
+              <td>支援多肉辨識，內建照度計等輔助工具</td>
+              <td>具客製養護計畫、戶外天氣提醒（訂閱制）</td>
+              <td>具國際社群與專家問答，非繁中多肉專屬分類</td>
+            </tr>
+            <tr>
+              <td>IG / Dcard</td>
+              <td>綜合社群媒體平台</td>
+              <td>無內建 AI 拍照辨識功能</td>
+              <td>仰賴創作者零散發文，無個人化天氣提醒</td>
+              <td>多肉同好極活躍，但資訊碎片化、不易檢索</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>本作品（多肉辨識）</td>
+              <td>100% 聚焦多肉單一品類，降低新手門檻</td>
+              <td>引導式關鍵部位掃描框＋相簿匯入＋補光輔助</td>
+              <td>首頁結合台灣在地天氣預報小卡＋我的植物澆水追蹤</td>
+              <td>內建主題分類交流區＋置頂規範＋個人收藏清單</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SWOT / 本版核心 / 後續延伸（三層視覺分區） -->
+      <div class="strategy-block">
+        <!-- 03-1 SWOT -->
+        <div>
+          <div class="strategy-subhead reveal">
+            <h3>SWOT 現況盤點</h3>
+            <span class="sub-pill">STEP 01 · 市場與自身條件</span>
+          </div>
+
+          <div class="swot-grid">
+            <div class="glass-card is-positive reveal" style="--delay: 60ms;">
+              <span class="swot-tag">優勢 Strength（S）</span>
+              <ul>
+                <li>聚焦多肉單一品類，深化垂直使用體驗</li>
+                <li>互動簡單、操作流程直覺易上手</li>
+                <li>整合天氣預報、辨識、收藏、養護與社群功能</li>
+              </ul>
+            </div>
+            <div class="glass-card reveal" style="--delay: 120ms;">
+              <span class="swot-tag">劣勢 Weakness（W）</span>
+              <ul>
+                <li>聚焦單一品類，初期受眾範圍較集中</li>
+                <li>品種命名混亂、登錄非強制性，影響驗證與搜尋</li>
+                <li>辨識準確度易受拍照光線、角度與背景影響</li>
+              </ul>
+            </div>
+            <div class="glass-card is-positive reveal" style="--delay: 180ms;">
+              <span class="swot-tag">機會 Opportunity（O）</span>
+              <ul>
+                <li>室內植栽風潮興起，多肉種植族群穩定擴大</li>
+                <li>多肉社群活躍，但市場缺乏一站式整合工具</li>
+                <li>AI 圖像辨識技術成熟，且具開源資料資源</li>
+              </ul>
+            </div>
+            <div class="glass-card reveal" style="--delay: 240ms;">
+              <span class="swot-tag">威脅 Threat（T）</span>
+              <ul>
+                <li>已有成熟綜合植物辨識 App（如 PictureThis、PlantIn）</li>
+                <li>社群媒體零散教學分食專業工具使用情境</li>
+                <li>雜交品種變化頻繁，提高資料庫維護難度</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03-2 本版核心功能（淺綠獨立展台） -->
+        <div class="core-stage reveal" style="--delay: 80ms;">
+          <div class="strategy-subhead">
+            <h3>本版核心功能</h3>
+            <span class="sub-pill">STEP 02 · 本版策略落地</span>
+          </div>
+
+          <div class="feature-bento">
+            <div class="feature-bento-card">
+              <span class="chip">SO / WO 轉化</span>
+              <h4>細節引導辨識</h4>
+              <p>針對葉緣、粉末、生長點設計引導式掃描框，搭配補光照明與相簿匯入，降低拍照誤差。</p>
+            </div>
+            <div class="feature-bento-card">
+              <span class="chip">SO / ST 轉化</span>
+              <h4>情境養護與個人管理</h4>
+              <p>整合在地天氣提醒、園藝科別分類、我的植物澆水追蹤與收藏清單，提升回訪留存率。</p>
+            </div>
+            <div class="feature-bento-card">
+              <span class="chip">WO 轉化</span>
+              <h4>結構化交流社群</h4>
+              <p>建立標籤分類與置頂規範的專屬交流區，匯聚經驗分享並作為未來資料庫累積來源。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03-3 後續延伸方向（虛線藍圖） -->
+        <div>
+          <div class="strategy-subhead reveal">
+            <h3>後續延伸方向</h3>
+            <span class="sub-pill">STEP 03 · 未來規劃</span>
+          </div>
+
+          <div class="next-iter-row">
+            <div class="roadmap-card reveal" style="--delay: 80ms;">
+              <span class="roadmap-tag">ST 延伸</span>
+              <h4>強化診斷：結合專業人士諮詢</h4>
+              <p>針對疑難病蟲害或徒長／爛根問題，導入園藝專家診斷服務，對抗社群平台零散且品質不一的教學。</p>
+            </div>
+            <div class="roadmap-card reveal" style="--delay: 160ms;">
+              <span class="roadmap-tag">WT 延伸</span>
+              <h4>提升可信度：相似比對與學名庫</h4>
+              <p>辨識結果提供相似品種比對推薦，並規劃與農業機構合作引入標準學名數據，降低雜交命名混亂風險。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. VISUAL IDENTITY -->
+  <section id="system" class="band band-light">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-eyebrow">04 · VISUAL IDENTITY</div>
+        <h2 class="section-title">視覺風格與色彩規範</h2>
+        <p class="section-lead">
+          以柔和的多肉自然綠為主軸，搭配清爽留白與圓角卡片，讓植物實景圖成為畫面主角。
+        </p>
+      </div>
+
+      <div class="design-system-grid">
+        <div class="principles-stack">
+          <div class="principle-card reveal-left" style="--delay: 60ms;">
+            <h3>簡約清晰</h3>
+            <p>減少多餘裝飾，聚焦植物圖片與關鍵資訊，確保跨年齡層皆易讀。</p>
+          </div>
+          <div class="principle-card reveal-left" style="--delay: 140ms;">
+            <h3>自然和諧</h3>
+            <p>以多肉植物的柔和綠色為主軸，傳遞療癒、無壓力的日常使用氛圍。</p>
+          </div>
+          <div class="principle-card reveal-left" style="--delay: 220ms;">
+            <h3>溫暖親切</h3>
+            <p>搭配圓角卡片與清爽留白，營造親切、生活化的交流與照護體驗。</p>
+          </div>
+        </div>
+
+        <div class="palette-panel reveal-right" style="--delay: 120ms;">
+          <div class="palette-panel-head">
+            <h3>色彩系統 Color Palette</h3>
+          </div>
+          <div class="palette-pills">
+            <div class="swatch-pill" style="background:#4C7447; color:#FFFFFF;" data-copy="#4C7447">
+              <span class="swatch-hex">#4C7447</span>
+              <div class="swatch-info">
+                <strong>主色</strong>
+                <span>主要按鈕、選中膠囊、重點強調</span>
+              </div>
+            </div>
+            <div class="swatch-pill" style="background:#7BA871; color:#FFFFFF;" data-copy="#7BA871">
+              <span class="swatch-hex">#7BA871</span>
+              <div class="swatch-info">
+                <strong>輔助色</strong>
+                <span>次要標籤、柔和過渡元素</span>
+              </div>
+            </div>
+            <div class="swatch-pill" style="background:#F2F6F2; color:#182118;" data-copy="#F2F6F2">
+              <span class="swatch-hex">#F2F6F2</span>
+              <div class="swatch-info">
+                <strong>淺綠底色</strong>
+                <span>導覽列底色、重點區塊襯底</span>
+              </div>
+            </div>
+            <div class="swatch-pill" style="background:#F9F9F9; color:#182118;" data-copy="#F9F9F9">
+              <span class="swatch-hex">#F9F9F9</span>
+              <div class="swatch-info">
+                <strong>主背景色</strong>
+                <span>乾淨留白、襯托植物實景圖</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WIREFRAME -> HI-FI EVOLUTION (OBSIDIAN) -->
+  <section id="evolution" class="band band-obsidian">
+    <div class="watermark">WIREFRAME</div>
+    <div class="container">
+      <div class="evo-header reveal">
+        <div>
+          <div class="section-eyebrow">05 · DESIGN EVOLUTION</div>
+          <h2 class="section-title">設計演進：Wireframe → Hi-Fi UI</h2>
+          <p class="section-lead">
+            從低保真線框確立資訊架構與操作流程，再收斂為一致且柔和的高保真介面。
+          </p>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="切換顯示模式">
+          <button class="mode-btn active" data-set-mode="both" role="tab" aria-selected="true">雙欄對照</button>
+          <button class="mode-btn" data-set-mode="wf" role="tab" aria-selected="false">Wireframe</button>
+          <button class="mode-btn" data-set-mode="hifi" role="tab" aria-selected="false">Hi-Fi UI</button>
+        </div>
+      </div>
+
+      <!-- 6 Core Screens -->
+      <div class="evo-grid" id="evoGrid" data-mode="both">
+        <article class="evo-card reveal" style="--delay: 40ms;">
+          <div class="evo-card-title"><h3>封面頁</h3><span>01</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-cover.jpg" data-caption="封面頁｜Wireframe">
+              <img src="assets/wf-cover.jpg" alt="封面頁 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-cover.jpg" data-caption="封面頁｜Hi-Fi UI">
+              <img src="assets/hifi-cover.jpg" alt="封面頁 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="evo-card reveal" style="--delay: 100ms;">
+          <div class="evo-card-title"><h3>首頁</h3><span>02</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-home.jpg" data-caption="首頁｜Wireframe">
+              <img src="assets/wf-home.jpg" alt="首頁 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-home.jpg" data-caption="首頁｜Hi-Fi UI">
+              <img src="assets/hifi-home.jpg" alt="首頁 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="evo-card reveal" style="--delay: 160ms;">
+          <div class="evo-card-title"><h3>我的植物</h3><span>03</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-myplants.jpg" data-caption="我的植物｜Wireframe">
+              <img src="assets/wf-myplants.jpg" alt="我的植物 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-myplants.jpg" data-caption="我的植物｜Hi-Fi UI">
+              <img src="assets/hifi-myplants.jpg" alt="我的植物 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="evo-card reveal" style="--delay: 220ms;">
+          <div class="evo-card-title"><h3>拍照掃描</h3><span>04</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-scan.jpg" data-caption="拍照掃描｜Wireframe">
+              <img src="assets/wf-scan.jpg" alt="拍照掃描 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-scan.jpg" data-caption="拍照掃描｜Hi-Fi UI">
+              <img src="assets/hifi-scan.jpg" alt="拍照掃描 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="evo-card reveal" style="--delay: 280ms;">
+          <div class="evo-card-title"><h3>收藏</h3><span>05</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-favorites.jpg" data-caption="收藏｜Wireframe">
+              <img src="assets/wf-favorites.jpg" alt="收藏 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-favorites.jpg" data-caption="收藏｜Hi-Fi UI">
+              <img src="assets/hifi-favorites.jpg" alt="收藏 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="evo-card reveal" style="--delay: 340ms;">
+          <div class="evo-card-title"><h3>交流區</h3><span>06</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-community.jpg" data-caption="交流區｜Wireframe">
+              <img src="assets/wf-community.jpg" alt="交流區 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-community.jpg" data-caption="交流區｜Hi-Fi UI">
+              <img src="assets/hifi-community.jpg" alt="交流區 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Toggle for 4 Supporting Screens -->
+      <div class="extra-toggle-wrap reveal">
+        <button class="extra-toggle-btn" id="toggleExtraBtn" aria-expanded="false">
+          展開其他延伸頁面對照（登入・註冊・人氣多肉・科別分類）
+        </button>
+      </div>
+
+      <div class="extra-evo-grid evo-grid" id="extraEvoGrid" data-mode="both">
+        <article class="evo-card">
+          <div class="evo-card-title"><h3>登入頁</h3><span>延伸 01</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-login.jpg" data-caption="登入頁｜Wireframe">
+              <img src="assets/wf-login.jpg" alt="登入頁 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-login.jpg" data-caption="登入頁｜Hi-Fi UI">
+              <img src="assets/hifi-login.jpg" alt="登入頁 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="evo-card">
+          <div class="evo-card-title"><h3>註冊頁</h3><span>延伸 02</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-register.jpg" data-caption="註冊頁｜Wireframe">
+              <img src="assets/wf-register.jpg" alt="註冊頁 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-register.jpg" data-caption="註冊頁｜Hi-Fi UI">
+              <img src="assets/hifi-register.jpg" alt="註冊頁 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="evo-card">
+          <div class="evo-card-title"><h3>人氣多肉（查看更多）</h3><span>延伸 03</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-popular-more.jpg" data-caption="人氣多肉（查看更多）｜Wireframe">
+              <img src="assets/wf-popular-more.jpg" alt="人氣多肉查看更多 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-popular-more.jpg" data-caption="人氣多肉（查看更多）｜Hi-Fi UI">
+              <img src="assets/hifi-popular-more.jpg" alt="人氣多肉查看更多 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="evo-card">
+          <div class="evo-card-title"><h3>科別分類（查看更多）</h3><span>延伸 04</span></div>
+          <div class="evo-pair">
+            <div class="evo-slot is-wf" data-lightbox="assets/wf-family-more.jpg" data-caption="科別分類（查看更多）｜Wireframe">
+              <img src="assets/wf-family-more.jpg" alt="科別分類查看更多 Wireframe" />
+              <span class="evo-slot-tag">Wireframe</span>
+            </div>
+            <div class="evo-slot is-hifi" data-lightbox="assets/hifi-family-more.jpg" data-caption="科別分類（查看更多）｜Hi-Fi UI">
+              <img src="assets/hifi-family-more.jpg" alt="科別分類查看更多 Hi-Fi UI" />
+              <span class="evo-slot-tag">Hi-Fi UI</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CORE UI DETAILS (ORDERED BY BOTTOM NAV) -->
+  <div id="details">
+    <section class="details-intro">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-eyebrow">06 · CORE UI DETAILS</div>
+          <h2 class="section-title">核心介面詳解</h2>
+          <p class="section-lead">
+            依照底部五大導覽分頁順序，逐頁呈現主要功能配置與互動設計重點。
+          </p>
+          <div class="details-nav-pills">
+            <a href="#detail-home" class="details-nav-pill">01 首頁</a>
+            <a href="#detail-myplants" class="details-nav-pill">02 我的植物</a>
+            <a href="#detail-scan" class="details-nav-pill">03 植物掃描</a>
+            <a href="#detail-favorites" class="details-nav-pill">04 收藏</a>
+            <a href="#detail-community" class="details-nav-pill">05 交流區</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 首頁 -->
+    <section id="detail-home" class="band band-light spotlight-band" style="padding-top: 44px;">
+      <div class="container">
+        <div class="spotlight-grid">
+          <div class="spotlight-media reveal-left">
+            <div class="spotlight-stage">
+              <div class="phone-frame" data-lightbox="assets/hifi-home.jpg" data-caption="首頁｜情境提醒與品種探索">
+                <div class="phone-screen">
+                  <img src="assets/hifi-home.jpg" alt="首頁介面" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="spotlight-copy reveal-right">
+            <div class="spotlight-num">06 · UI DETAILS — 01</div>
+            <h2>首頁｜情境提醒與品種探索</h2>
+            <div class="point-list">
+              <div class="point-item">
+                <h3>提醒小卡片</h3>
+                <p>結合使用者所在地的即時天氣預報（如降雨提醒），主動提供避雨與通風建議，將「辨識工具」延伸為日常照護助手。</p>
+              </div>
+              <div class="point-item">
+                <h3>人氣多肉</h3>
+                <p>精選常見熱門品種並搭配中英文學名與實景圖，協助新手快速建立基礎認識、降低入門障礙。</p>
+              </div>
+              <div class="point-item">
+                <h3>科別分類</h3>
+                <p>採用園藝界通用的學術科別（如景天科、番杏科）進行分類，兼顧系統化檢索與同好間的溝通一致性。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 我的植物 -->
+    <section id="detail-myplants" class="band band-tint spotlight-band">
+      <div class="container">
+        <div class="spotlight-grid reversed">
+          <div class="spotlight-media reveal-right">
+            <div class="spotlight-stage">
+              <div class="phone-frame" data-lightbox="assets/hifi-myplants.jpg" data-caption="我的植物｜個人多肉檔案與澆水管理">
+                <div class="phone-screen">
+                  <img src="assets/hifi-myplants.jpg" alt="我的植物介面" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="spotlight-copy reveal-left">
+            <div class="spotlight-num">06 · UI DETAILS — 02</div>
+            <h2>我的植物｜個人多肉檔案與澆水管理</h2>
+            <div class="point-list">
+              <div class="point-item">
+                <h3>單欄展開式植栽卡片</h3>
+                <p>以清爽單欄卡片集中管理正在種植的多肉品種，點擊右上角箭頭可展開檢視「擺放位置」與「建議澆水週期」。</p>
+              </div>
+              <div class="point-item">
+                <h3>澆水狀態追蹤與一鍵紀錄</h3>
+                <p>每張卡片顯示「上次澆水天數」淺藍膠囊標籤，展開後可直接點選「紀錄今日澆水」或「編輯」，落實日常養護追蹤。</p>
+              </div>
+              <div class="point-item">
+                <h3>精簡頂部工具列與功能區隔</h3>
+                <p>將搜尋、排序與「+」新增植栽按鈕收斂至頂部列，避免畫面雜亂，並聚焦「已擁有植栽的照護管理」。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 植物掃描 -->
+    <section id="detail-scan" class="band band-light spotlight-band">
+      <div class="container">
+        <div class="spotlight-grid">
+          <div class="spotlight-media reveal-left">
+            <div class="spotlight-stage">
+              <div class="phone-frame" data-lightbox="assets/hifi-scan.jpg" data-caption="植物掃描｜引導式拍照與細節辨識">
+                <div class="phone-screen">
+                  <img src="assets/hifi-scan.jpg" alt="植物掃描介面" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="spotlight-copy reveal-right">
+            <div class="spotlight-num">06 · UI DETAILS — 03</div>
+            <h2>植物掃描｜引導式拍照與細節辨識</h2>
+            <div class="point-list">
+              <div class="point-item">
+                <h3>核心辨識區域</h3>
+                <p>透過明確的掃描取景框與輔助格線，引導使用者對準多肉特定部位拍攝，改善因角度與背景造成的辨識誤差。</p>
+              </div>
+              <div class="point-item">
+                <h3>匯入現有照片</h3>
+                <p>底部左側提供相簿匯入功能，讓使用者在花市或戶外拍完照後，也能回到室內慢慢匯入辨識。</p>
+              </div>
+              <div class="point-item">
+                <h3>照明輔助</h3>
+                <p>底部右側配置手電筒補光開關，補足室內或陰暗環境的光線不足，確保清楚捕捉葉緣與粉末細節。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 收藏 -->
+    <section id="detail-favorites" class="band band-tint spotlight-band">
+      <div class="container">
+        <div class="spotlight-grid reversed">
+          <div class="spotlight-media reveal-right">
+            <div class="spotlight-stage">
+              <div class="phone-frame" data-lightbox="assets/hifi-favorites.jpg" data-caption="收藏｜心儀品種圖鑑與快速檢索">
+                <div class="phone-screen">
+                  <img src="assets/hifi-favorites.jpg" alt="收藏介面" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="spotlight-copy reveal-left">
+            <div class="spotlight-num">06 · UI DETAILS — 04</div>
+            <h2>收藏｜心儀品種圖鑑與快速檢索</h2>
+            <div class="point-list">
+              <div class="point-item">
+                <h3>個人品種收藏清單</h3>
+                <p>集中保存探索或辨識後感興趣的多肉品種（含中英文學名與實景圖），作為新手選購與認識品種的專屬圖鑑。</p>
+              </div>
+              <div class="point-item">
+                <h3>收藏時間與一鍵取消管理</h3>
+                <p>卡片呈現收藏日期與右上角愛心狀態，方便使用者回顧收藏歷程並隨時整理清單，與「我的植物」養護功能明確區分。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 交流區 -->
+    <section id="detail-community" class="band band-light spotlight-band">
+      <div class="container">
+        <div class="spotlight-grid">
+          <div class="spotlight-media reveal-left">
+            <div class="spotlight-stage">
+              <div class="phone-frame" data-lightbox="assets/hifi-community.jpg" data-caption="交流區｜友善互動與主題分類社群">
+                <div class="phone-screen">
+                  <img src="assets/hifi-community.jpg" alt="交流區介面" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="spotlight-copy reveal-right">
+            <div class="spotlight-num">06 · UI DETAILS — 05</div>
+            <h2>交流區｜友善互動與主題分類社群</h2>
+            <div class="point-list">
+              <div class="point-item">
+                <h3>內容分類標籤</h3>
+                <p>提供「分享、閒聊、請益、新手、組合盆栽、病蟲害」等明確分類，協助使用者快速篩選主題並降低發問門檻。</p>
+              </div>
+              <div class="point-item">
+                <h3>社群管理規範</h3>
+                <p>透過頂部置頂公告清楚傳達交流原則，維持友善、有秩序且易於管理的討論環境。</p>
+              </div>
+              <div class="point-item">
+                <h3>社群互動與快速發文</h3>
+                <p>支援匿名提問、經驗分享、按讚、留言、收藏與分享，右下角固定「+」懸浮鈕與底部固定導覽列提升操作效率。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 7. DIAGONAL MULTI-SCREEN WALL -->
+  <section class="band wall-band">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-eyebrow">07 · FULL UI SHOWCASE</div>
+        <h2 class="section-title">完整高保真介面總覽</h2>
+        <p class="section-lead">
+          涵蓋封面、登入註冊、五大核心導覽分頁與人氣／科別圖鑑頁，維持一致的留白節奏與元件規範。
+        </p>
+      </div>
+
+      <div class="wall-viewport reveal-scale" id="wallViewport">
+        <div class="wall-canvas">
+          <div class="wall-col" data-drift="-1">
+            <div class="wall-tile" data-lightbox="assets/hifi-cover.jpg" data-caption="封面頁"><img src="assets/hifi-cover.jpg" alt="封面頁" /></div>
+            <div class="wall-tile" data-lightbox="assets/hifi-login.jpg" data-caption="登入頁"><img src="assets/hifi-login.jpg" alt="登入頁" /></div>
+          </div>
+          <div class="wall-col" data-drift="1">
+            <div class="wall-tile" data-lightbox="assets/hifi-home.jpg" data-caption="首頁"><img src="assets/hifi-home.jpg" alt="首頁" /></div>
+            <div class="wall-tile" data-lightbox="assets/hifi-register.jpg" data-caption="註冊頁"><img src="assets/hifi-register.jpg" alt="註冊頁" /></div>
+          </div>
+          <div class="wall-col" data-drift="-1">
+            <div class="wall-tile" data-lightbox="assets/hifi-scan.jpg" data-caption="植物掃描"><img src="assets/hifi-scan.jpg" alt="植物掃描" /></div>
+            <div class="wall-tile" data-lightbox="assets/hifi-popular-more.jpg" data-caption="人氣多肉"><img src="assets/hifi-popular-more.jpg" alt="人氣多肉" /></div>
+          </div>
+          <div class="wall-col" data-drift="1">
+            <div class="wall-tile" data-lightbox="assets/hifi-myplants.jpg" data-caption="我的植物"><img src="assets/hifi-myplants.jpg" alt="我的植物" /></div>
+            <div class="wall-tile" data-lightbox="assets/hifi-family-more.jpg" data-caption="科別分類"><img src="assets/hifi-family-more.jpg" alt="科別分類" /></div>
+          </div>
+          <div class="wall-col" data-drift="-1">
+            <div class="wall-tile" data-lightbox="assets/hifi-community.jpg" data-caption="交流區"><img src="assets/hifi-community.jpg" alt="交流區" /></div>
+            <div class="wall-tile" data-lightbox="assets/hifi-favorites.jpg" data-caption="收藏"><img src="assets/hifi-favorites.jpg" alt="收藏" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. REFLECTION -->
+  <section id="reflection" class="band band-light">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-eyebrow">08 · REFLECTION &amp; NEXT STEPS</div>
+        <h2 class="section-title">設計反思與後續優化方向</h2>
+      </div>
+
+      <div class="reflection-grid">
+        <article class="reflection-card reveal" style="--delay: 80ms;">
+          <h3>1. 建立「先分析、再設計」的產品思維</h3>
+          <p>
+            在這個專案中，我完成了從 Wireframe 到 Hi-Fi UI 的實作，並在後續補做競品與 SWOT 策略分析時深刻體會到：若在動手畫介面之前先盤點市場風險、使用者痛點與產品優勢，功能取捨與資訊層級會更有依據。
+          </p>
+        </article>
+        <article class="reflection-card reveal" style="--delay: 160ms;">
+          <h3>2. 農業背景 × UX/UI 的延伸價值</h3>
+          <p>
+            從高中到大學接觸生物產業與農業實務，長期觀察到許多農業資訊與工具仍停留在較舊的介面樣貌。這份作品是我將領域知識轉化為數位產品的第一步，未來也希望能持續透過 UX/UI 設計，讓專業的農業與植物知識更容易被理解與使用。
+          </p>
+        </article>
+      </div>
+
+      <div class="next-step-banner reveal" style="--delay: 220ms;">
+        <strong>下一步優化</strong>
+        <p>完善 Prototype 互動串聯、補齊辨識結果頁流程並進行易用性測試</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. OUTRO & PROTOTYPE QR -->
+  <footer id="prototype" class="band band-obsidian">
+    <div class="container">
+      <div class="outro-grid">
+        <div class="reveal-left">
+          <div class="section-eyebrow">09 · INTERACTIVE PROTOTYPE &amp; CONTACT</div>
+          <h2 class="outro-title">THANK YOU</h2>
+          <p class="outro-sub">謝謝您的閱覽，歡迎交流與指教</p>
+          <div class="contact-bar">
+            <a href="mailto:j0976996558@gmail.com" class="contact-email">j0976996558@gmail.com</a>
+            <button class="copy-btn" data-copy="j0976996558@gmail.com">複製信箱</button>
+          </div>
+        </div>
+
+        <div class="qr-card reveal-right">
+          <h3>FIGMA PROTOTYPE</h3>
+          <div class="qr-frame">
+            <img src="assets/qr-figma.png" alt="Figma Prototype QR Code" />
+          </div>
+          <p>掃描上方 QR Code<br />檢視完整設計稿與互動流程</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="介面大圖預覽">
+    <button class="lightbox-close" id="lightboxClose" aria-label="關閉預覽">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // 1. Scroll Reveal via IntersectionObserver
+      const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -48px 0px' }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 2. Scroll Progress & Subtle Diagonal Wall Drift
+      const progressBar = document.getElementById('scrollProgress');
+      const wallViewport = document.getElementById('wallViewport');
+      const wallCols = document.querySelectorAll('.wall-col');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let ticking = false;
+
+      function onScroll() {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+            progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+            if (!reducedMotion && wallViewport) {
+              const rect = wallViewport.getBoundingClientRect();
+              const vh = window.innerHeight;
+              if (rect.bottom > 0 && rect.top < vh) {
+                const progress = (vh - rect.top) / (vh + rect.height) - 0.5;
+                wallCols.forEach((col) => {
+                  const dir = Number(col.dataset.drift || 1);
+                  const offset = progress * 34 * dir;
+                  col.style.transform = `translateY(${offset.toFixed(1)}px)`;
+                });
+              }
+            }
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // 3. Active Nav Highlight
+      const navLinks = document.querySelectorAll('.nav-links a');
+      const sections = Array.from(navLinks)
+        .map((a) => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+      if ('IntersectionObserver' in window) {
+        const navObs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach((a) => {
+                  a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
+                });
+              }
+            });
+          },
+          { rootMargin: '-35% 0px -55% 0px' }
+        );
+        sections.forEach((s) => navObs.observe(s));
+      }
+
+      // 4. Evolution Mode Switcher (Both / Wireframe / Hi-Fi)
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const evoGrids = [document.getElementById('evoGrid'), document.getElementById('extraEvoGrid')];
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.setMode;
+          modeBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          evoGrids.forEach((g) => g && g.setAttribute('data-mode', mode));
+        });
+      });
+
+      // 5. Extra Screens Toggle
+      const toggleExtraBtn = document.getElementById('toggleExtraBtn');
+      const extraEvoGrid = document.getElementById('extraEvoGrid');
+      toggleExtraBtn.addEventListener('click', () => {
+        const isOpen = extraEvoGrid.classList.toggle('open');
+        toggleExtraBtn.setAttribute('aria-expanded', String(isOpen));
+        toggleExtraBtn.textContent = isOpen
+          ? '收合其他延伸頁面對照'
+          : '展開其他延伸頁面對照（登入・註冊・人氣多肉・科別分類）';
+      });
+
+      // 6. Lightbox Preview
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      document.querySelectorAll('[data-lightbox]').forEach((el) => {
+        el.addEventListener('click', () => {
+          lightboxImg.src = el.dataset.lightbox;
+          lightboxImg.alt = el.dataset.caption || '';
+          lightboxCaption.textContent = el.dataset.caption || '';
+          lightbox.classList.add('open');
+        });
+      });
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+      }
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+
+      // 7. Click-to-Copy (Color Swatches & Email)
+      const toast = document.getElementById('toast');
+      let toastTimer;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      document.querySelectorAll('[data-copy]').forEach((el) => {
+        el.addEventListener('click', async () => {
+          const text = el.dataset.copy;
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast(`已複製 ${text}`);
+          } catch {
+            showToast(text);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
